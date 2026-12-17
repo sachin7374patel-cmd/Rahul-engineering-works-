@@ -1,0 +1,193 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 32 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.category in [
+               'STRUCTURAL_STEEL',
+               'INDUSTRIAL_SHED',
+               'CNC_MACHINING',
+               'CRANES_GANTRY',
+               'PIPING_PLANT',
+               'CUSTOM_FAB'
+             ] &&
+             data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 100 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 100 &&
+             data.completionYear is string && data.completionYear.size() >= 2 && data.completionYear.size() <= 12 &&
+             data.durationMonths is int && data.durationMonths >= 1 && data.durationMonths <= 120 &&
+             data.projectScale is string && data.projectScale.size() >= 1 && data.projectScale.size() <= 60 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 800 &&
+             data.technicalSpecs is list && data.technicalSpecs.size() <= 12 &&
+             (data.technicalSpecs.size() == 0 || data.technicalSpecs[0] is string) &&
+             data.highlights is list && data.highlights.size() <= 10 &&
+             (data.highlights.size() == 0 || data.highlights[0] is string) &&
+             data.clientFeedback is string && data.clientFeedback.size() <= 350 &&
+             data.imagePresetKey in ['steel_shed', 'cnc_machining', 'gantry_crane', 'hero_workshop'] &&
+             data.localPhotoUri is string && data.localPhotoUri.size() <= 500 &&
+             data.featured is bool &&
+             data.status in ['COMPLETED', 'FLAGSHIP', 'ONGOING'];
+    }
+
+    function isValidInquiry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 100 &&
+             data.companyName is string && data.companyName.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 30 &&
+             data.projectType is string && data.projectType.size() >= 1 && data.projectType.size() <= 60 &&
+             data.estimatedBudget is string && data.estimatedBudget.size() <= 60 &&
+             data.notes is string && data.notes.size() <= 600 &&
+             data.status in ['NEW', 'QUOTED', 'WON'];
+    }
+
+    function isValidCompanyProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 80 &&
+             data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 160 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+             data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 30 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 140 &&
+             data.experienceYears is int && data.experienceYears >= 1 && data.experienceYears <= 100 &&
+             data.totalTonnage is string && data.totalTonnage.size() >= 1 && data.totalTonnage.size() <= 40 &&
+             data.onTimeRate is string && data.onTimeRate.size() >= 1 && data.onTimeRate.size() <= 20 &&
+             data.certifications is list && data.certifications.size() <= 10 &&
+             (data.certifications.size() == 0 || data.certifications[0] is string);
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'code', 'title', 'category', 'clientName', 'location',
+                         'completionYear', 'durationMonths', 'projectScale', 'summary',
+                         'technicalSpecs', 'highlights', 'clientFeedback', 'imagePresetKey',
+                         'localPhotoUri', 'featured', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'code', 'title', 'category', 'clientName', 'location',
+                         'completionYear', 'durationMonths', 'projectScale', 'summary',
+                         'technicalSpecs', 'highlights', 'clientFeedback', 'imagePresetKey',
+                         'localPhotoUri', 'featured', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidProject(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'code', 'title', 'category', 'clientName', 'location',
+                         'completionYear', 'durationMonths', 'projectScale', 'summary',
+                         'technicalSpecs', 'highlights', 'clientFeedback', 'imagePresetKey',
+                         'localPhotoUri', 'featured', 'status', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+
+    match /users/{userId}/inquiries/{inquiryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(inquiryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(inquiryId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'clientName', 'companyName', 'phone', 'projectType',
+                         'estimatedBudget', 'notes', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'clientName', 'companyName', 'phone', 'projectType',
+                         'estimatedBudget', 'notes', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidInquiry(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(inquiryId) &&
+                       isValidInquiry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'clientName', 'companyName', 'phone', 'projectType',
+                         'estimatedBudget', 'notes', 'status', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(inquiryId);
+    }
+
+    match /users/{userId}/profile/{profileId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(profileId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'companyName', 'tagline', 'ownerName', 'phone', 'email',
+                         'location', 'experienceYears', 'totalTonnage', 'onTimeRate',
+                         'certifications', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'companyName', 'tagline', 'ownerName', 'phone', 'email',
+                         'location', 'experienceYears', 'totalTonnage', 'onTimeRate',
+                         'certifications', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCompanyProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidCompanyProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'companyName', 'tagline', 'ownerName', 'phone', 'email',
+                         'location', 'experienceYears', 'totalTonnage', 'onTimeRate',
+                         'certifications', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+  }
+}

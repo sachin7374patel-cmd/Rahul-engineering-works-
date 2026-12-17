@@ -1,0 +1,291 @@
+{
+  "entities": {
+    "EngineeringProject": {
+      "title": "EngineeringProject",
+      "description": "Completed or flagship engineering project showcased by Rahul Engineering Work.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "code": {
+          "type": "string",
+          "description": "Project reference code such as REW-2025-01."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the engineering project."
+        },
+        "category": {
+          "type": "string",
+          "description": "Engineering discipline category.",
+          "enum": [
+            "STRUCTURAL_STEEL",
+            "INDUSTRIAL_SHED",
+            "CNC_MACHINING",
+            "CRANES_GANTRY",
+            "PIPING_PLANT",
+            "CUSTOM_FAB"
+          ]
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Name of the client or contracting organization."
+        },
+        "location": {
+          "type": "string",
+          "description": "Project site city or industrial zone."
+        },
+        "completionYear": {
+          "type": "string",
+          "description": "Year of delivery or expected completion."
+        },
+        "durationMonths": {
+          "type": "integer",
+          "description": "Execution duration in months."
+        },
+        "projectScale": {
+          "type": "string",
+          "description": "Key metric summarizing tonnage, area, or contract scale."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Executive summary for client pitch."
+        },
+        "technicalSpecs": {
+          "type": "array",
+          "description": "Up to 12 key engineering specifications."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 10 key achievements or client value highlights."
+        },
+        "clientFeedback": {
+          "type": "string",
+          "description": "Client testimonial quote."
+        },
+        "imagePresetKey": {
+          "type": "string",
+          "description": "Bundled visual preset key.",
+          "enum": [
+            "steel_shed",
+            "cnc_machining",
+            "gantry_crane",
+            "hero_workshop"
+          ]
+        },
+        "localPhotoUri": {
+          "type": "string",
+          "description": "Optional device photo URI selected via Photo Picker."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project is highlighted as a flagship showcase."
+        },
+        "status": {
+          "type": "string",
+          "description": "Delivery status.",
+          "enum": [
+            "COMPLETED",
+            "FLAGSHIP",
+            "ONGOING"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "code",
+        "title",
+        "category",
+        "clientName",
+        "location",
+        "completionYear",
+        "durationMonths",
+        "projectScale",
+        "summary",
+        "technicalSpecs",
+        "highlights",
+        "clientFeedback",
+        "imagePresetKey",
+        "localPhotoUri",
+        "featured",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClientInquiry": {
+      "title": "ClientInquiry",
+      "description": "Prospective client inquiry or project quote request captured during a meeting.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Client contact person name."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Client organization name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Client phone or WhatsApp number."
+        },
+        "projectType": {
+          "type": "string",
+          "description": "Requested engineering service type."
+        },
+        "estimatedBudget": {
+          "type": "string",
+          "description": "Estimated budget or tonnage scope."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Site requirements and meeting notes."
+        },
+        "status": {
+          "type": "string",
+          "description": "Pipeline status.",
+          "enum": [
+            "NEW",
+            "QUOTED",
+            "WON"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "userId",
+        "clientName",
+        "companyName",
+        "phone",
+        "projectType",
+        "estimatedBudget",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompanyProfile": {
+      "title": "CompanyProfile",
+      "description": "Rahul Engineering Work company credentials and contact card.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company display name."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Brand positioning tagline."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Principal engineer or owner name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Business contact phone."
+        },
+        "email": {
+          "type": "string",
+          "description": "Business contact email."
+        },
+        "location": {
+          "type": "string",
+          "description": "Workshop and office address."
+        },
+        "experienceYears": {
+          "type": "integer",
+          "description": "Years in engineering operation."
+        },
+        "totalTonnage": {
+          "type": "string",
+          "description": "Cumulative steel/fabrication delivered."
+        },
+        "onTimeRate": {
+          "type": "string",
+          "description": "On-time project delivery percentage."
+        },
+        "certifications": {
+          "type": "array",
+          "description": "Up to 10 quality and safety certifications."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "userId",
+        "companyName",
+        "tagline",
+        "ownerName",
+        "phone",
+        "email",
+        "location",
+        "experienceYears",
+        "totalTonnage",
+        "onTimeRate",
+        "certifications",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/EngineeringProject"
+      },
+      "description": "User-scoped engineering portfolio projects."
+    },
+    "/users/{userId}/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/ClientInquiry"
+      },
+      "description": "User-scoped client leads and quote inquiries."
+    },
+    "/users/{userId}/profile/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/CompanyProfile"
+      },
+      "description": "User-scoped company profile credentials."
+    }
+  }
+}
